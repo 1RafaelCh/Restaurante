@@ -46,4 +46,25 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
             @Param("rucEmpresa") String rucEmpresa,
             @Param("infoServicio") String infoServicio
     );
+    
+    @Query("""
+    SELECT p.cliente.nombresApellidos, COUNT(p.id)
+    FROM Pedido p
+    WHERE p.cliente IS NOT NULL
+    GROUP BY p.cliente.nombresApellidos
+    ORDER BY COUNT(p.id) DESC
+""")
+List<Object[]> obtenerClientesFrecuentes();
+
+
+    @Query(value = """
+SELECT 
+DATE(fecha_hora) as fecha,
+SUM(total) as totalVentas
+FROM pedidos
+GROUP BY DATE(fecha_hora)
+ORDER BY DATE(fecha_hora)
+""", nativeQuery = true)
+List<Object[]> obtenerVentasPorDia();
+
 }

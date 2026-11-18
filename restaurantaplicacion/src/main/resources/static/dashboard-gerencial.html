@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Gerencial</title>
+ <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>    
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f4f6f9;
+        }
+
+        .contenedor {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 220px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .titulo {
+            font-size: 16px;
+            color: #666;
+        }
+
+        .valor {
+            font-size: 30px;
+            font-weight: bold;
+            margin-top: 10px;
+            color: #1e88e5;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        h2 {
+            margin-top: 30px;
+            color: #444;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin-top: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        table th {
+            background: #1e88e5;
+            color: white;
+            padding: 12px;
+        }
+
+        table td {
+            padding: 10px;
+            border: 1px solid #ddd;
+        }
+
+        table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <h1>Dashboard Gerencial</h1>
+
+    <div class="contenedor">
+
+        <div class="card">
+            <div class="titulo">Clientes</div>
+            <div class="valor" id="clientes">0</div>
+        </div>
+
+        <div class="card">
+            <div class="titulo">Platos</div>
+            <div class="valor" id="platos">0</div>
+        </div>
+
+        <div class="card">
+            <div class="titulo">Pedidos</div>
+            <div class="valor" id="pedidos">0</div>
+        </div>
+
+        <div class="card">
+            <div class="titulo">Ventas Totales</div>
+            <div class="valor" id="ventas">0</div>
+        </div>
+
+    </div>
+
+    <h2>Platos Más Vendidos</h2>
+<canvas id="graficoPlatos" style="max-height:400px;"></canvas>
+    <table>
+        <thead>
+            <tr>
+                <th>Plato</th>
+                <th>Cantidad Vendida</th>
+            </tr>
+        </thead>
+
+        <tbody id="tablaPlatos">
+        </tbody>
+    </table>
+
+    <h2>Clientes Frecuentes</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Cliente</th>
+                <th>Cantidad de Pedidos</th>
+            </tr>
+        </thead>
+
+        <tbody id="tablaClientes">
+        </tbody>
+    </table>
+
+    <script>
+
+        // KPI RESUMEN
+        fetch('/api/dashboard/resumen')
+            .then(response => response.json())
+            .then(data => {
+
+                document.getElementById('clientes').innerText =
+                    data.totalClientes;
+
+                document.getElementById('platos').innerText =
+                    data.totalPlatos;
+
+                document.getElementById('pedidos').innerText =
+                    data.totalPedidos;
+
+                document.getElementById('ventas').innerText =
+                    'S/ ' + data.ventasTotales;
+
+            });
+
+        // PLATOS MÁS VENDIDOS
+        
+fetch('/api/dashboard/platos-mas-vendidos')
+.then(response => response.json())
+.then(datos => {
+
+    let tabla = document.getElementById('tablaPlatos');
+
+    datos.forEach(plato => {
+
+        tabla.innerHTML += `
+            <tr>
+                <td>${plato.nombrePlato}</td>
+                <td>${plato.cantidadVendida}</td>
+            </tr>
+        `;
+
+    });
+
+    const nombres = datos.map(p => p.nombrePlato);
+    const cantidades = datos.map(p => p.cantidadVendida);
+
+    new Chart(
+        document.getElementById('graficoPlatos'),
+        {
+            type: 'bar',
+            data: {
+                labels: nombres,
+                datasets: [{
+                    label: 'Cantidad Vendida',
+                    data: cantidades,
+                    backgroundColor: '#1e88e5'
+                }]
+            }
+        }
+    );
+
+});
+
+        // CLIENTES FRECUENTES
+        fetch('/api/dashboard/clientes-frecuentes')
+            .then(response => response.json())
+            .then(datos => {
+
+                let tabla = document.getElementById('tablaClientes');
+
+                datos.forEach(cliente => {
+
+                    tabla.innerHTML += `
+                        <tr>
+                            <td>${cliente.nombreCliente}</td>
+                            <td>${cliente.cantidadPedidos}</td>
+                        </tr>
+                    `;
+
+                });
+
+            });
+
+    </script>
+
+</body>
+
+</html>
