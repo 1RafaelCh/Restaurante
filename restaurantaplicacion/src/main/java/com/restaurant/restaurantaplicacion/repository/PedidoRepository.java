@@ -53,18 +53,41 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
     WHERE p.cliente IS NOT NULL
     GROUP BY p.cliente.nombresApellidos
     ORDER BY COUNT(p.id) DESC
-""")
-List<Object[]> obtenerClientesFrecuentes();
+    """)
+    List<Object[]> obtenerClientesFrecuentes();
 
+
+        @Query(value = """
+    SELECT 
+    DATE(fecha_hora) as fecha,
+    SUM(total) as totalVentas
+    FROM pedidos
+    GROUP BY DATE(fecha_hora)
+    ORDER BY DATE(fecha_hora)
+    """, nativeQuery = true)
+    List<Object[]> obtenerVentasPorDia();
+
+    @Query("""
+        SELECT COALESCE(SUM(p.total),0)
+        FROM Pedido p
+        WHERE DATE(p.fechaHora) = :fecha
+    """)
+    Double obtenerVentasPorFecha(
+            @Param("fecha") java.time.LocalDate fecha
+);
 
     @Query(value = """
-SELECT 
-DATE(fecha_hora) as fecha,
-SUM(total) as totalVentas
-FROM pedidos
-GROUP BY DATE(fecha_hora)
-ORDER BY DATE(fecha_hora)
-""", nativeQuery = true)
-List<Object[]> obtenerVentasPorDia();
-
+    SELECT
+        pl.nombre,
+        SUM(pp.cantidad)
+    FROM pedido_platos pp
+    INNER JOIN platos pl
+        ON pp.plato_id = pl.id
+    INNER JOIN pedidos p
+        ON pp.pedido_id = p.id
+    WHERE MONTH(p.fecha_hora) = :mes
+    GROUP BY pl.nombre
+    ORDER BY SUM(pp.cantidad) DESC
+    """, nativeQuery = true)
+    List<Object[]> obtenerPlatosPorMes(Integer mes);
 }

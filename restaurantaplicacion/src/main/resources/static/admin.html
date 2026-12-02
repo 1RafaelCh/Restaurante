@@ -6,6 +6,7 @@
     <title>Menú Administrador</title>
     <link rel="stylesheet" href="/css/global.css">
 </head>
+
 <body>
     <div class="card-container">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--secondary); padding-bottom: 15px;">
@@ -28,8 +29,14 @@
                 📊 Historial y Ventas
             </a>
             <a href="/gestion-incidencias.html" class="btn btn-role-admin">
-                Gestión de Incidencias <span>&rarr;</span>
+                🤖 Gestión de Incidencias
             </a>
+            <a href="asistente-gerencial.html"
+                class="btn btn-role-admin"
+                style="padding: 30px;">
+                🤖 Asistente Virtual Gerencial
+            </a>
+
         </div>
         <div style="text-align: center; border-top: 1px solid var(--border-color); margin-top: 30px; padding-top: 20px;">
             <button id="btn-reportar-incidencia" class="btn-reportar-flotante">
@@ -58,5 +65,6 @@
         </div>
     </div>
     <script src="/js/incidencias-reportar.js"></script>
+
 </body>
 </html>
