@@ -90,4 +90,62 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
     ORDER BY SUM(pp.cantidad) DESC
     """, nativeQuery = true)
     List<Object[]> obtenerPlatosPorMes(Integer mes);
+
+@Query(value = """
+    SELECT COALESCE(SUM(total),0)
+    FROM pedidos
+    WHERE MONTH(fecha_hora) = :mes
+    """, nativeQuery = true)
+    Double obtenerVentasPorMes(
+            @Param("mes") Integer mes
+    );
+
+@Query(value = """
+    SELECT
+        c.nombres_apellidos,
+        COUNT(p.id)
+    FROM pedidos p
+    INNER JOIN clientes c
+        ON p.cliente_id = c.id
+    WHERE MONTH(p.fecha_hora) = :mes
+    GROUP BY c.nombres_apellidos
+    ORDER BY COUNT(p.id) DESC
+    LIMIT 1
+    """, nativeQuery = true)
+    List<Object[]> obtenerMejorClientePorMes(
+            @Param("mes") Integer mes
+    );
+
+    @Query(value = """
+        SELECT
+            MONTH(fecha_hora) as mes,
+            SUM(total) as ventas
+        FROM pedidos
+        GROUP BY MONTH(fecha_hora)
+        ORDER BY ventas DESC
+        LIMIT 1
+        """, nativeQuery = true)
+        List<Object[]> obtenerMejorMes();
+
+@Query(value = """
+        SELECT
+            MONTH(fecha_hora) as mes,
+            SUM(total) as ventas
+        FROM pedidos
+        GROUP BY MONTH(fecha_hora)
+        ORDER BY ventas ASC
+        LIMIT 1
+        """, nativeQuery = true)
+        List<Object[]> obtenerPeorMes();
+
+        @Query(value = """
+        SELECT
+            MONTH(fecha_hora),
+            SUM(total)
+        FROM pedidos
+        GROUP BY MONTH(fecha_hora)
+        ORDER BY MONTH(fecha_hora)
+        """, nativeQuery = true)
+        List<Object[]> obtenerVentasPorTodosLosMeses();
 }
+

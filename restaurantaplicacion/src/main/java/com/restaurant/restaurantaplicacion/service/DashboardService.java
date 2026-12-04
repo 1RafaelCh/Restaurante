@@ -497,7 +497,633 @@ public String obtenerCantidadPlatosPorMes(
                 + String.format("%.2f", total);
     }
 
-    // =====================================
+public Double obtenerVentasPorMesValor(
+        Integer mes
+) {
+
+    Double total =
+            pedidoRepository
+                    .obtenerVentasPorMes(mes);
+
+    if(total == null) {
+
+        return 0.0;
+
+    }
+
+    return total;
+}    
+    
+public String obtenerVentasPorMes(
+        Integer mes,
+        String nombreMes
+) {
+
+    Double total =
+            pedidoRepository
+                    .obtenerVentasPorMes(mes);
+
+    if(total == null) {
+        total = 0.0;
+    }
+
+    return "💰 Ventas de "
+            + nombreMes
+            + ": S/ "
+            + String.format("%.2f", total);
+}
+public String obtenerReporteEjecutivo(
+        Integer mes,
+        String nombreMes
+) {
+
+    Double ventas =
+            pedidoRepository
+                    .obtenerVentasPorMes(mes);
+
+    if (ventas == null) {
+
+        ventas = 0.0;
+
+    }
+
+    Long cantidadPlatos =
+            pedidoPlatoRepository
+                    .obtenerCantidadPlatosVendidosPorMes(mes);
+
+    List<Object[]> platosTop =
+            pedidoPlatoRepository
+                    .obtenerPlatosPorMes(mes);
+
+    String platoTop =
+            "Sin información";
+
+    Long cantidadTop =
+            0L;
+
+    if (!platosTop.isEmpty()) {
+
+        platoTop =
+                platosTop.get(0)[0].toString();
+
+        cantidadTop =
+                ((Number) platosTop.get(0)[1]).longValue();
+
+    }
+
+    List<Object[]> menosVendidos =
+            pedidoPlatoRepository
+                    .obtenerPlatosMenosVendidos();
+
+    String platoPromocionar =
+            "Sin información";
+
+    if (!menosVendidos.isEmpty()) {
+
+        platoPromocionar =
+                menosVendidos.get(0)[0].toString();
+
+    }
+
+    return """
+<b>📋 REPORTE EJECUTIVO - %s</b><br><br>
+
+💰 <b>Ventas Totales</b><br>
+S/ %.2f<br><br>
+
+📦 <b>Total de Platos Vendidos</b><br>
+%d unidades<br><br>
+
+🏆 <b>Producto Líder</b><br>
+%s (%d ventas)<br><br>
+
+📈 <b>Producto a Promocionar</b><br>
+%s<br><br>
+
+🧠 <b>Conclusión Gerencial</b><br>
+El restaurante presenta actividad comercial durante %s.
+Se recomienda mantener la promoción de los productos líderes y reforzar campañas para productos de baja rotación.
+"""
+.formatted(
+        nombreMes.toUpperCase(),
+        ventas,
+        cantidadPlatos,
+        platoTop,
+        cantidadTop,
+        platoPromocionar,
+        nombreMes
+);
+
+}
+public String obtenerDiagnosticoMes(
+        Integer mes,
+        String nombreMes
+) {
+
+    Double ventas =
+            pedidoRepository
+                    .obtenerVentasPorMes(mes);
+
+    if (ventas == null) {
+
+        ventas = 0.0;
+
+    }
+
+    Long cantidadPlatos =
+            pedidoPlatoRepository
+                    .obtenerCantidadPlatosVendidosPorMes(mes);
+
+    List<Object[]> platosTop =
+            pedidoPlatoRepository
+                    .obtenerPlatosPorMes(mes);
+
+    String productoTop =
+            "Sin información";
+
+    if (!platosTop.isEmpty()) {
+
+        productoTop =
+                platosTop.get(0)[0].toString();
+
+    }
+
+    List<Object[]> menosVendidos =
+            pedidoPlatoRepository
+                    .obtenerPlatosMenosVendidos();
+
+    String productoLento =
+            "Sin información";
+
+    if (!menosVendidos.isEmpty()) {
+
+        productoLento =
+                menosVendidos.get(0)[0].toString();
+
+    }
+
+    return """
+<b>📊 DIAGNÓSTICO DEL MES - %s</b><br><br>
+
+✅ Ventas registradas:<br>
+S/ %.2f<br><br>
+
+🏆 Producto estrella:<br>
+%s<br><br>
+
+⚠ Producto de baja rotación:<br>
+%s<br><br>
+
+📦 Platos vendidos:<br>
+%d unidades<br><br>
+
+📈 Conclusión:<br>
+El mes presentó actividad comercial positiva. Se recomienda fortalecer la promoción de productos con menor rotación.
+"""
+.formatted(
+        nombreMes.toUpperCase(),
+        ventas,
+        productoTop,
+        productoLento,
+        cantidadPlatos
+);
+
+}
+
+// =====================================
+// DECISIONES RECOMENDADAS
+// =====================================
+
+public String obtenerDecisionesRecomendadas() {
+
+    List<Object[]> menosVendidos =
+            pedidoPlatoRepository
+                    .obtenerPlatosMenosVendidos();
+
+    String productoPromocionar =
+            "Sin información";
+
+    if (!menosVendidos.isEmpty()) {
+
+        productoPromocionar =
+                menosVendidos.get(0)[0].toString();
+
+    }
+
+    List<ClienteFrecuenteDTO> clientes =
+            obtenerClientesFrecuentes();
+
+    String clienteTop =
+            "Sin información";
+
+    if (!clientes.isEmpty()) {
+
+        clienteTop =
+                clientes.get(0).getNombreCliente();
+
+    }
+
+    return """
+<b>🧠 DECISIONES RECOMENDADAS</b><br><br>
+
+📈 Acción Comercial<br>
+Promocionar el producto %s debido a su baja rotación.<br><br>
+
+👥 Fidelización<br>
+Diseñar beneficios para clientes frecuentes como %s.<br><br>
+
+🍽 Productos<br>
+Potenciar la visibilidad de productos con menor demanda.<br><br>
+
+📊 Gestión Comercial<br>
+Monitorear mensualmente los productos más vendidos y menos vendidos para ajustar promociones y campañas.
+"""
+.formatted(
+        productoPromocionar,
+        clienteTop
+);
+
+}
+// =====================================
+// MEJOR CLIENTE POR MES
+// =====================================
+
+public String obtenerMejorClientePorMes(
+        Integer mes,
+        String nombreMes
+) {
+
+    List<Object[]> resultado =
+            pedidoRepository
+                    .obtenerMejorClientePorMes(mes);
+
+    if(resultado.isEmpty()) {
+
+        return "No existen clientes registrados para "
+                + nombreMes + ".";
+
+    }
+
+    String cliente =
+            resultado.get(0)[0].toString();
+
+    Long pedidos =
+            ((Number) resultado.get(0)[1]).longValue();
+
+    return """
+<b>👤 CLIENTE DESTACADO - %s</b><br><br>
+
+⭐ Cliente:<br>
+%s<br><br>
+
+📦 Pedidos realizados:<br>
+%d<br><br>
+
+🎁 Recomendación:<br>
+Considerar beneficios de fidelización para este cliente.
+"""
+.formatted(
+            nombreMes.toUpperCase(),
+            cliente,
+            pedidos
+    );
+
+}
+// =====================================
+// MEJOR MES
+// =====================================
+
+public String obtenerMejorMes() {
+
+    List<Object[]> resultado =
+            pedidoRepository
+                    .obtenerMejorMes();
+
+    if(resultado.isEmpty()) {
+
+        return "No existen ventas registradas.";
+
+    }
+
+    Integer mes =
+            ((Number) resultado.get(0)[0]).intValue();
+
+    Double ventas =
+            ((Number) resultado.get(0)[1]).doubleValue();
+
+    String[] meses = {
+            "",
+            "Enero",
+            "Febrero",
+            "Marzo",
+            "Abril",
+            "Mayo",
+            "Junio",
+            "Julio",
+            "Agosto",
+            "Septiembre",
+            "Octubre",
+            "Noviembre",
+            "Diciembre"
+    };
+
+    return """
+<b>🏆 MEJOR MES DEL AÑO</b><br><br>
+
+📅 Mes:<br>
+%s<br><br>
+
+💰 Ventas Registradas:<br>
+S/ %.2f<br><br>
+
+📈 Conclusión:<br>
+Este fue el mes con mayor desempeño comercial registrado.
+"""
+.formatted(
+            meses[mes],
+            ventas
+    );
+
+}
+// =====================================
+// PEOR MES
+// =====================================
+
+public String obtenerPeorMes() {
+
+    List<Object[]> resultado =
+            pedidoRepository
+                    .obtenerPeorMes();
+
+    if(resultado.isEmpty()) {
+
+        return "No existen ventas registradas.";
+
+    }
+
+    Integer mes =
+            ((Number) resultado.get(0)[0]).intValue();
+
+    Double ventas =
+            ((Number) resultado.get(0)[1]).doubleValue();
+
+    String[] meses = {
+            "",
+            "Enero",
+            "Febrero",
+            "Marzo",
+            "Abril",
+            "Mayo",
+            "Junio",
+            "Julio",
+            "Agosto",
+            "Septiembre",
+            "Octubre",
+            "Noviembre",
+            "Diciembre"
+    };
+
+    return """
+<b>⚠ MES CON MENOR RENDIMIENTO</b><br><br>
+
+📅 Mes:<br>
+%s<br><br>
+
+💰 Ventas Registradas:<br>
+S/ %.2f<br><br>
+
+📉 Conclusión:<br>
+Este fue el mes con menor volumen de ventas registrado. Se recomienda analizar campañas, promociones y comportamiento de demanda para mejorar el rendimiento.
+"""
+.formatted(
+            meses[mes],
+            ventas
+    );
+
+}
+public String obtenerComparacionMeses(
+        Integer mes1,
+        String nombreMes1,
+        Integer mes2,
+        String nombreMes2
+) {
+
+    Double ventasMes1 =
+            pedidoRepository
+                    .obtenerVentasPorMes(mes1);
+
+    Double ventasMes2 =
+            pedidoRepository
+                    .obtenerVentasPorMes(mes2);
+
+    if (ventasMes1 == null) {
+
+        ventasMes1 = 0.0;
+
+    }
+
+    if (ventasMes2 == null) {
+
+        ventasMes2 = 0.0;
+
+    }
+
+    Double diferencia =
+            ventasMes2 - ventasMes1;
+
+    String mejorMes =
+            ventasMes1 > ventasMes2
+                    ? nombreMes1
+                    : nombreMes2;
+
+    Double porcentaje = 0.0;
+
+    if (ventasMes1 > 0) {
+
+        porcentaje =
+                (diferencia / ventasMes1) * 100;
+
+    }
+
+    return """
+<b>📊 COMPARACIÓN DE MESES</b><br><br>
+
+📅 %s<br>
+💰 Ventas: S/ %.2f<br><br>
+
+📅 %s<br>
+💰 Ventas: S/ %.2f<br><br>
+
+📈 Diferencia:<br>
+S/ %.2f<br><br>
+
+🏆 Mejor desempeño:<br>
+%s<br><br>
+
+📊 Variación:<br>
+%.2f%%
+"""
+.formatted(
+        nombreMes1.toUpperCase(),
+        ventasMes1,
+        nombreMes2.toUpperCase(),
+        ventasMes2,
+        Math.abs(diferencia),
+        mejorMes.toUpperCase(),
+        Math.abs(porcentaje)
+);
+
+}
+public String obtenerEvolucionVentas() {
+
+    List<Object[]> ventas =
+            pedidoRepository
+                    .obtenerVentasPorTodosLosMeses();
+
+    if (ventas.isEmpty()) {
+
+        return "No existen ventas registradas.";
+
+    }
+
+    String[] meses = {
+            "",
+            "Enero",
+            "Febrero",
+            "Marzo",
+            "Abril",
+            "Mayo",
+            "Junio",
+            "Julio",
+            "Agosto",
+            "Septiembre",
+            "Octubre",
+            "Noviembre",
+            "Diciembre"
+    };
+
+    StringBuilder respuesta =
+            new StringBuilder();
+
+    respuesta.append("<b>📈 EVOLUCIÓN DE VENTAS</b><br><br>");
+
+    Double mayorVenta = 0.0;
+    String mejorMes = "";
+
+    Double menorVenta = Double.MAX_VALUE;
+    String peorMes = "";
+
+    for (Object[] fila : ventas) {
+
+        Integer mes =
+                ((Number) fila[0]).intValue();
+
+        Double total =
+                ((Number) fila[1]).doubleValue();
+
+        respuesta.append("📅 ")
+                .append(meses[mes])
+                .append(": S/ ")
+                .append(String.format("%.2f", total))
+                .append("<br>");
+
+        if (total > mayorVenta) {
+
+            mayorVenta = total;
+            mejorMes = meses[mes];
+
+        }
+
+        if (total < menorVenta) {
+
+            menorVenta = total;
+            peorMes = meses[mes];
+
+        }
+    }
+
+    respuesta.append("<br>")
+            .append("🏆 Mejor mes: ")
+            .append(mejorMes)
+            .append("<br><br>")
+            .append("⚠ Peor mes: ")
+            .append(peorMes);
+
+    return respuesta.toString();
+}
+public String obtenerAlertasNegocio() {
+
+    List<Object[]> ventas =
+            pedidoRepository
+                    .obtenerVentasPorTodosLosMeses();
+
+    if (ventas.isEmpty()) {
+
+        return "No existen datos suficientes para generar alertas.";
+
+    }
+
+    Double menorVenta = Double.MAX_VALUE;
+    String peorMes = "";
+
+    String[] meses = {
+            "",
+            "Enero",
+            "Febrero",
+            "Marzo",
+            "Abril",
+            "Mayo",
+            "Junio",
+            "Julio",
+            "Agosto",
+            "Septiembre",
+            "Octubre",
+            "Noviembre",
+            "Diciembre"
+    };
+
+    for (Object[] fila : ventas) {
+
+        Integer mes =
+                ((Number) fila[0]).intValue();
+
+        Double total =
+                ((Number) fila[1]).doubleValue();
+
+        if (total < menorVenta) {
+
+            menorVenta = total;
+            peorMes = meses[mes];
+
+        }
+    }
+
+    String productoMenosVendido =
+            obtenerProductoMenosVendido()
+                    .replace("⚠ Producto menos vendido: ", "");
+
+    return """
+<b>⚠ ALERTAS DEL NEGOCIO</b><br><br>
+
+📉 Mes con menor rendimiento:<br>
+%s<br><br>
+
+🍽 Producto con baja rotación:<br>
+%s<br><br>
+
+🧠 Riesgo Detectado:<br>
+Existen productos con baja demanda que podrían afectar la rentabilidad si no se gestionan adecuadamente.<br><br>
+
+✅ Recomendación:<br>
+Incrementar promociones, revisar precios y potenciar campañas para productos de menor rotación.
+"""
+.formatted(
+            peorMes,
+            productoMenosVendido
+    );
+
+}
+// =====================================
     // PLATOS POR MES
     // =====================================
 
@@ -520,7 +1146,7 @@ public String obtenerCantidadPlatosPorMes(
 
         respuesta.append("🍽 REPORTE DE PLATOS - ")
                 .append(nombreMes.toUpperCase())
-                .append("\n\n");
+                .append("</b><br><br>");
 
         for (Object[] plato : platos) {
 
@@ -528,11 +1154,15 @@ public String obtenerCantidadPlatosPorMes(
                     .append(plato[0])
                     .append(": ")
                     .append(plato[1])
-                    .append(" unidades\n");
+                    .append(" unidades")
+                    .append("<br>");
         }
+        
 
 
         
         return respuesta.toString();
     }
+
+
 }

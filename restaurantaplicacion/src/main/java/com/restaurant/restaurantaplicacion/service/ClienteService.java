@@ -47,4 +47,30 @@ public Cliente registrarCliente(ClienteRequest request) {
  public Optional<Cliente> buscarPorDni(String dni) {
  return clienteRepository.findByNumeroDocumento(dni);
  }
+
+ public Cliente registrarCliente(
+        String tipoDocumento,
+        String numeroDocumento,
+        String nombres
+) {
+
+    if (clienteRepository
+            .findByNumeroDocumento(numeroDocumento)
+            .isPresent()) {
+
+        throw new RuntimeException(
+                "YA_EXISTE_DNI"
+        );
+
+    }
+
+    Cliente cliente = new Cliente();
+
+    cliente.setTipoDocumento(tipoDocumento);
+    cliente.setNumeroDocumento(numeroDocumento);
+    cliente.setNombresApellidos(nombres);
+
+    return clienteRepository.save(cliente);
+
+}
 }
